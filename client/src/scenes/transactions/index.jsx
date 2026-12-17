@@ -1,9 +1,22 @@
 import React, { useState } from "react";
-import { Box, useTheme } from "@mui/material";
+import { Box, Button, IconButton, useTheme } from "@mui/material";
+import { DeleteOutline } from "@mui/icons-material";
+import { useSelector } from "react-redux";
+import { isAdminRole } from "state/authSlice";
+import FormDialog from "components/FormDialog";
 import { DataGrid } from "@mui/x-data-grid";
 import Header from "components/Header";
-import { useGetTransactionsQuery } from "state/api";
 import DataGridCustomerToolbar from "components/DataGridCustomerToolbar";
+import {
+  useGetTransactionsQuery,
+  useCreateTransactionMutation,
+  useDeleteTransactionMutation,
+} from "state/api";
+
+const TX_FIELDS = [
+  { name: "userId", label: "User ID", required: true },
+  { name: "cost", label: "Cost", type: "number", required: true },
+];
 
 const Transactions = () => {
   const theme = useTheme();
@@ -13,6 +26,11 @@ const Transactions = () => {
   const [sort, setSort] = useState({});
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
+
+  const canManage = isAdminRole(useSelector((s) => s.auth.user));
+  const [createTransaction] = useCreateTransactionMutation();
+  const [deleteTransaction] = useDeleteTransactionMutation();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const { data, isLoading } = useGetTransactionsQuery({
     page,
@@ -37,13 +55,43 @@ const Transactions = () => {
       flex: 0.5,
       renderCell: (params) => `$${Number(params.value).toFixed(2)}`,
     },
+    ...(canManage
+      ? [
+          {
+            field: "actions",
+            headerName: "",
+            flex: 0.2,
+            sortable: false,
+            renderCell: ({ row }) => (
+              <IconButton
+                size="small"
+                onClick={() => window.confirm("Delete this transaction?") && deleteTransaction(row._id)}
+              >
+                <DeleteOutline fontSize="small" />
+              </IconButton>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (
     <Box m="1.5rem 2.5rem">
-      <Header
-        title="TRANSACTIONS"
-        subtitle="Entire list of transactions"
+      <Box display="flex" justifyContent="space-between" alignItems="center">
+        <Header title="TRANSACTIONS" subtitle="Entire list of transactions" />
+        {canManage && (
+          <Button variant="contained" onClick={() => setIsDialogOpen(true)}>
+            Add Transaction
+          </Button>
+        )}
+      </Box>
+
+      <FormDialog
+        open={isDialogOpen}
+        title="Add Transaction"
+        fields={TX_FIELDS}
+        onClose={() => setIsDialogOpen(false)}
+        onSubmit={(values) => createTransaction(values).unwrap()}
       />
 
       <Box

@@ -15,7 +15,7 @@ const StatusChip = ({ status, label }) => {
   return (
     <Chip
       size="small"
-      label={label || capitalize(status)}
+      label={label || capitalize(status) || "–"}
       sx={{ color: tokens[fg], background: tokens[bg], height: 22 }}
     />
   );

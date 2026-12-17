@@ -16,13 +16,18 @@ export const formatNumber = (value) => new Intl.NumberFormat("en-US").format(Num
 export const formatCompact = (value) => compact.format(Number(value) || 0);
 
 // "2021-12-31" -> "31 Dec 2021"   (date strings are treated as UTC calendar dates)
-export const formatDate = (value, withYear = true) =>
-  new Date(value.length === 10 ? `${value}T00:00:00Z` : value).toLocaleDateString("en-GB", {
+// Older records may have no date at all, so a missing value renders as a dash.
+export const formatDate = (value, withYear = true) => {
+  if (!value) return "–";
+  const date = new Date(value.length === 10 ? `${value}T00:00:00Z` : value);
+  if (Number.isNaN(date.getTime())) return "–";
+  return date.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     ...(withYear && { year: "numeric" }),
     timeZone: "UTC",
   });
+};
 
 export const shortId = (id) => (id ? `#${String(id).slice(-6).toUpperCase()}` : "");
 

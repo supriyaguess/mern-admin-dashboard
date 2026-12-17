@@ -1,4 +1,5 @@
 import Transaction from "../models/Transaction.js";
+import { invalidateAfterOrderChange } from "../services/cacheKeys.js";
 
 const SORTABLE_FIELDS = ["_id", "userId", "cost", "status", "placedAt"];
 
@@ -51,11 +52,13 @@ export const getTransactions = async (req, res) => {
 
 export const createTransaction = async (req, res) => {
   const transaction = await Transaction.create(req.body);
+  await invalidateAfterOrderChange();
   res.status(201).json(transaction);
 };
 
 export const deleteTransaction = async (req, res) => {
   const transaction = await Transaction.findByIdAndDelete(req.params.id);
   if (!transaction) return res.status(404).json({ message: "Transaction not found" });
+  await invalidateAfterOrderChange();
   res.status(200).json({ message: "Transaction deleted" });
 };

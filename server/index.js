@@ -1,10 +1,11 @@
+import "dotenv/config";
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
-import dotenv from "dotenv";
 import helmet from "helmet";
 import morgan from "morgan";
-import rateLimit from "express-rate-limit";
+import { createLimiter } from "./lib/rateLimit.js";
+import { redisStatus } from "./lib/redis.js";
 
 import authRoutes from "./routes/auth.js";
 import clientRoutes from "./routes/client.js";
@@ -14,7 +15,6 @@ import salesRoutes from "./routes/sales.js";
 import errorHandler from "./middleware/errorHandler.js";
 
 /* CONFIG */
-dotenv.config();
 for (const key of ["MONGO_URL", "JWT_SECRET"]) {
   if (!process.env[key]) throw new Error(`${key} is not defined in .env file`);
 }
@@ -28,14 +28,25 @@ app.use(morgan("common"));
 // CLIENT_URL can hold several comma-separated origins
 app.use(
   cors({
-    origin: (process.env.CLIENT_URL || "http://localhost:3000").split(","),
+    // tolerate spaces and trailing slashes, e.g. "https://app.example.com/"
+    origin: (process.env.CLIENT_URL || "http://localhost:3000")
+      .split(",")
+      .map((url) => url.trim().replace(/\/+$/, ""))
+      .filter(Boolean),
   })
 );
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 500, standardHeaders: true, legacyHeaders: false }));
+app.use(
+  createLimiter({
+    prefix: "global",
+    windowMs: 15 * 60 * 1000,
+    limit: Number(process.env.RATE_LIMIT_MAX) || 500,
+    message: { message: "Too many requests, try again later" },
+  })
+);
 
 /* HEALTH CHECK */
 app.get("/", (req, res) => {
-  res.status(200).json({ status: "OK", message: "MERN Admin Dashboard Backend is running 🚀" });
+  res.status(200).json({ status: "OK", message: "MERN Admin Dashboard Backend is running", cache: redisStatus() });
 });
 
 /* ROUTES */

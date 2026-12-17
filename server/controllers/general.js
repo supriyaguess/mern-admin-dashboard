@@ -1,6 +1,8 @@
 import { z } from "zod";
 import User from "../models/User.js";
 import { getDashboardMetrics, RANGE_KEYS } from "../services/metrics.js";
+import { respondCached } from "../lib/cache.js";
+import { CACHE_KEYS } from "../services/cacheKeys.js";
 
 const rangeSchema = z.enum(RANGE_KEYS).default("30d");
 
@@ -22,7 +24,6 @@ export const getDashboardStats = async (req, res) => {
     return res.status(400).json({ message: `range must be one of ${RANGE_KEYS.join(", ")}` });
   }
 
-  const metrics = await getDashboardMetrics(parsed.data);
-  if (!metrics) return res.status(404).json({ message: "No stats found" });
-  res.status(200).json(metrics);
+  const range = parsed.data;
+  await respondCached(req, res, CACHE_KEYS.dashboard(range), () => getDashboardMetrics(range));
 };

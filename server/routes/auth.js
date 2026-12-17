@@ -1,5 +1,5 @@
 import express from "express";
-import rateLimit from "express-rate-limit";
+import { createLimiter } from "../lib/rateLimit.js";
 import { register, login, me } from "../controllers/auth.js";
 import { registerSchema, loginSchema } from "../validators/auth.js";
 import { protect } from "../middleware/auth.js";
@@ -8,11 +8,10 @@ import asyncHandler from "../middleware/asyncHandler.js";
 
 const router = express.Router();
 
-const authLimiter = rateLimit({
+const authLimiter = createLimiter({
+  prefix: "auth",
   windowMs: 15 * 60 * 1000,
   limit: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
   message: { message: "Too many attempts, try again later" },
 });
 

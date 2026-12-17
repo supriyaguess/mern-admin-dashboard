@@ -9,6 +9,7 @@ import StatusChip from "components/StatusChip";
 import RevenueChart from "components/RevenueChart";
 import CategoryBars from "components/CategoryBars";
 import EmptyState from "components/EmptyState";
+import ProductImage from "components/ProductImage";
 import { capitalize, formatCurrency, formatCurrencyWhole, formatDate, formatNumber, shortId } from "utils/format";
 
 const RANGES = [
@@ -131,9 +132,12 @@ const Dashboard = () => {
               <Box display="grid" gap={1.5}>
                 {data.lowStock.items.map((p) => (
                   <Box key={p._id} display="flex" justifyContent="space-between" alignItems="center" gap={1}>
-                    <Box minWidth={0}>
-                      <Typography noWrap variant="body2">{p.name}</Typography>
-                      <Typography variant="caption" sx={{ color: tokens.muted }}>{capitalize(p.category)}</Typography>
+                    <Box display="flex" alignItems="center" gap={1.25} minWidth={0}>
+                      <ProductImage src={p.imageUrl} alt="" size={96} radius="6px" sx={{ width: 36 }} />
+                      <Box minWidth={0}>
+                        <Typography noWrap variant="body2">{p.name}</Typography>
+                        <Typography variant="caption" sx={{ color: tokens.muted }}>{capitalize(p.category)}</Typography>
+                      </Box>
                     </Box>
                     <StatusChip status="low" label={`${formatNumber(p.supply)} left`} />
                   </Box>
@@ -156,8 +160,13 @@ const Dashboard = () => {
                 <TableRow key={p._id} sx={{ "&:last-child td": { borderBottom: 0 } }}>
                   <TableCell sx={{ width: 32, color: tokens.muted }}>{i + 1}</TableCell>
                   <TableCell>
-                    <Typography variant="body2">{p.name}</Typography>
-                    <Typography variant="caption" sx={{ color: tokens.muted }}>{capitalize(p.category)}</Typography>
+                    <Box display="flex" alignItems="center" gap={1.5}>
+                      <ProductImage src={p.imageUrl} alt="" size={96} radius="6px" sx={{ width: 36 }} />
+                      <Box minWidth={0}>
+                        <Typography variant="body2">{p.name}</Typography>
+                        <Typography variant="caption" sx={{ color: tokens.muted }}>{capitalize(p.category)}</Typography>
+                      </Box>
+                    </Box>
                   </TableCell>
                   <TableCell align="right" sx={{ color: tokens.muted }}>{formatNumber(p.units)} sold</TableCell>
                   <TableCell align="right">{formatCurrencyWhole(p.revenue)}</TableCell>

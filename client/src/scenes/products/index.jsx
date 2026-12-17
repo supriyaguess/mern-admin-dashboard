@@ -13,6 +13,7 @@ import PageHeader from "components/PageHeader";
 import SearchField from "components/SearchField";
 import StatusChip from "components/StatusChip";
 import EmptyState from "components/EmptyState";
+import ProductImage from "components/ProductImage";
 import FormDialog from "components/FormDialog";
 import ConfirmDialog from "components/ConfirmDialog";
 import { useToast } from "components/ToastProvider";
@@ -29,6 +30,7 @@ const PRODUCT_FIELDS = [
   { name: "rating", label: "Rating (0-5)", type: "number" },
   { name: "supply", label: "Stock", type: "number" },
   { name: "description", label: "Description", multiline: true },
+  { name: "imageUrl", label: "Image URL (https)" },
 ];
 
 const ProductCard = ({ product, onOpen }) => {
@@ -44,20 +46,24 @@ const ProductCard = ({ product, onOpen }) => {
         background: tokens.surface,
         border: `1px solid ${tokens.border}`,
         borderRadius: "10px",
-        p: 2.25,
+        p: 0,
+        overflow: "hidden",
         transition: "border-color 150ms",
         "&:hover": { borderColor: tokens.muted },
       }}
     >
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={1.25}>
-        <Typography variant="caption" sx={{ color: tokens.muted }}>{capitalize(product.category)}</Typography>
-        {isLow && <StatusChip status="low" label="Low stock" />}
-      </Box>
-      <Typography variant="h5" noWrap>{product.name}</Typography>
-      <Typography sx={{ fontSize: 20, fontWeight: 600, letterSpacing: "-0.01em", mt: 0.5 }}>{formatCurrency(product.price)}</Typography>
-      <Box display="flex" justifyContent="space-between" mt={1.5}>
-        <Typography variant="caption" sx={{ color: tokens.muted }}>{formatNumber(product.supply)} in stock</Typography>
-        <Typography variant="caption" sx={{ color: tokens.muted }}>★ {Number(product.rating).toFixed(1)}</Typography>
+      <ProductImage src={product.imageUrl} alt={product.name} ratio="4 / 3" radius={0} sx={{ width: "100%" }} />
+      <Box p={2.25} width="100%">
+        <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+          <Typography variant="caption" sx={{ color: tokens.muted }}>{capitalize(product.category)}</Typography>
+          {isLow && <StatusChip status="low" label="Low stock" />}
+        </Box>
+        <Typography variant="h5" noWrap>{product.name}</Typography>
+        <Typography sx={{ fontSize: 20, fontWeight: 600, letterSpacing: "-0.01em", mt: 0.5 }}>{formatCurrency(product.price)}</Typography>
+        <Box display="flex" justifyContent="space-between" mt={1.5}>
+          <Typography variant="caption" sx={{ color: tokens.muted }}>{formatNumber(product.supply)} in stock</Typography>
+          <Typography variant="caption" sx={{ color: tokens.muted }}>★ {Number(product.rating).toFixed(1)}</Typography>
+        </Box>
       </Box>
     </ButtonBase>
   );

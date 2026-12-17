@@ -3,6 +3,7 @@ import { Box, Button, Divider, Drawer, IconButton, Typography, useTheme } from "
 import { CloseRounded } from "@mui/icons-material";
 import StatusChip from "components/StatusChip";
 import MonthlyBars from "components/MonthlyBars";
+import ProductImage from "components/ProductImage";
 import { capitalize, formatCurrency, formatCurrencyWhole, formatNumber } from "utils/format";
 
 const Field = ({ label, children }) => {
@@ -31,6 +32,14 @@ const ProductDrawer = ({ product, lowStockThreshold, canManage, onClose, onEdit,
             </Box>
             <IconButton onClick={onClose} aria-label="Close"><CloseRounded /></IconButton>
           </Box>
+
+          <ProductImage src={product.imageUrl} alt={product.name} size={800} ratio="4 / 3" radius="10px" sx={{ width: "100%", mb: 0.75 }} />
+          {product.imageCredit && (
+            <Typography variant="caption" sx={{ color: tokens.muted, display: "block", mb: 2 }}>
+              Photo by {product.imageCredit} on{" "}
+              <a href={product.imageSource} target="_blank" rel="noreferrer" style={{ color: "inherit" }}>Unsplash</a>
+            </Typography>
+          )}
 
           <Typography variant="body2" sx={{ color: tokens.muted, mb: 3 }}>{product.description || "No description."}</Typography>
 

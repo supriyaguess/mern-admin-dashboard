@@ -3,57 +3,44 @@ import OverallStat from "../models/OverallStat.js";
 import Transaction from "../models/Transaction.js";
 
 export const getUser = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const user = await User.findById(id);
-    res.status(200).json(user);
-  } catch (error) {
-    res.status(404).json({ message: error.message });
-  }
+  const { id } = req.params;
+  // users can read their own profile; admins can read anyone's
+  const isSelf = String(req.user._id) === id;
+  const isAdmin = ["admin", "superadmin"].includes(req.user.role);
+  if (!isSelf && !isAdmin) return res.status(403).json({ message: "Forbidden" });
+
+  const user = await User.findById(id);
+  if (!user) return res.status(404).json({ message: "User not found" });
+  res.status(200).json(user);
 };
 
 export const getDashboardStats = async (req, res) => {
-  try {
-    // hardcoded values
-    const currentMonth = "November";
-    const currentYear = 2021;
-    const currentDay = "2021-11-15";
+  // use the most recent year in the dataset; its last month/day count as "current"
+  const overallStat = await OverallStat.findOne().sort({ year: -1 });
+  if (!overallStat) return res.status(404).json({ message: "No stats found" });
 
-    /* Recent Transactions */
-    const transactions = await Transaction.find()
-      .limit(50)
-      .sort({ createdOn: -1 });
+  const {
+    totalCustomers,
+    yearlyTotalSoldUnits,
+    yearlySalesTotal,
+    monthlyData,
+    dailyData,
+    salesByCategory,
+  } = overallStat;
 
-    /* Overall Stats */
-    const overallStat = await OverallStat.find({ year: currentYear });
+  const thisMonthStats = monthlyData[monthlyData.length - 1];
+  const todayStats = dailyData[dailyData.length - 1];
 
-    const {
-      totalCustomers,
-      yearlyTotalSoldUnits,
-      yearlySalesTotal,
-      monthlyData,
-      salesByCategory,
-    } = overallStat[0];
+  const transactions = await Transaction.find().sort({ createdAt: -1 }).limit(50);
 
-    const thisMonthStats = overallStat[0].monthlyData.find(({ month }) => {
-      return month === currentMonth;
-    });
-
-    const todayStats = overallStat[0].dailyData.find(({ date }) => {
-      return date === currentDay;
-    });
-
-    res.status(200).json({
-      totalCustomers,
-      yearlyTotalSoldUnits,
-      yearlySalesTotal,
-      monthlyData,
-      salesByCategory,
-      thisMonthStats,
-      todayStats,
-      transactions,
-    });
-  } catch (error) {
-    res.status(404).json({ message: error.message });
-  }
+  res.status(200).json({
+    totalCustomers,
+    yearlyTotalSoldUnits,
+    yearlySalesTotal,
+    monthlyData,
+    salesByCategory,
+    thisMonthStats,
+    todayStats,
+    transactions,
+  });
 };

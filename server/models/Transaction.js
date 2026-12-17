@@ -1,15 +1,12 @@
-import mongoose  from "mongoose";
+import mongoose from "mongoose";
 
 const TransactionSchema = new mongoose.Schema(
-    {
-        userId: String,
-        cost: String,
-        products: {
-            type: [ mongoose.Types.ObjectId],
-            of: Number,
-        },
-    }  ,
-    { timestamps: true } 
+  {
+    userId: String,
+    cost: { type: Number, required: true, min: 0 },
+    products: { type: [mongoose.Schema.Types.ObjectId], default: [] },
+  },
+  { timestamps: true }
 );
 
 const Transaction = mongoose.model("Transaction", TransactionSchema);

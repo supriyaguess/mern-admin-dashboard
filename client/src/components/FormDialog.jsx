@@ -4,10 +4,14 @@ import {
 } from "@mui/material";
 
 // builds a readable message from an RTK Query unwrap() error
-export const getErrorMessage = (err) =>
-  err?.data?.errors?.map((e) => `${e.field}: ${e.message}`).join(", ") ||
-  err?.data?.message ||
-  "Something went wrong";
+export const getErrorMessage = (err) => {
+  if (err?.status === "FETCH_ERROR") return "Can't reach the server. Check your connection and try again.";
+  return (
+    err?.data?.errors?.map((e) => `${e.field}: ${e.message}`).join(", ") ||
+    err?.data?.message ||
+    "Something went wrong"
+  );
+};
 
 // Shared add/edit dialog. `fields` is [{ name, label, type, required, multiline, options }].
 // `options` ([{ value, label }]) turns a field into a select.

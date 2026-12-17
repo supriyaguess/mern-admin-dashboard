@@ -23,7 +23,7 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").refine(is
 // same cache keys as the HTTP endpoints, so both show identical numbers
 const cached = async (key, load) => JSON.parse((await getOrSet(key, load)).body);
 
-const NOTE = "All amounts are in Indian rupees (INR). This is demo data.";
+const NOTE = "All amounts are in Indian rupees (INR).";
 
 const tools = [
   {

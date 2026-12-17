@@ -1,6 +1,7 @@
 import Product from "../models/Product.js";
 import Transaction from "../models/Transaction.js";
 import { respondCached } from "../lib/cache.js";
+import { refreshEmbeddingInBackground } from "../services/chat/embeddings.js";
 import { CACHE_KEYS, invalidateAfterProductChange } from "../services/cacheKeys.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -42,6 +43,7 @@ export const getProducts = (req, res) => respondCached(req, res, CACHE_KEYS.prod
 export const createProduct = async (req, res) => {
   const product = await Product.create(req.body);
   await invalidateAfterProductChange();
+  refreshEmbeddingInBackground(product);
   res.status(201).json(product);
 };
 
@@ -52,6 +54,7 @@ export const updateProduct = async (req, res) => {
   });
   if (!product) return res.status(404).json({ message: "Product not found" });
   await invalidateAfterProductChange();
+  refreshEmbeddingInBackground(product);
   res.status(200).json(product);
 };
 

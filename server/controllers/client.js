@@ -5,7 +5,7 @@ import { respondCached } from "../lib/cache.js";
 import { CACHE_KEYS } from "../services/cacheKeys.js";
 
 // one row per country: registered customers, and orders/revenue from paid orders
-const loadGeography = async () => {
+export const loadGeography = async () => {
   const [users, orders] = await Promise.all([
     User.find({ role: "user" }).select("country"),
     Transaction.aggregate([

@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Typography, Avatar, useTheme } from "@mui/material";
+import { Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Typography, useTheme } from "@mui/material";
 import {
   AdminPanelSettingsOutlined,
   Inventory2Outlined,
@@ -108,15 +108,6 @@ const SidebarContent = ({ user, onNavigate }) => {
         })}
       </Box>
 
-      <Box display="flex" alignItems="center" gap={1.25} p={2} mx={1.5} mb={1} sx={{ borderTop: `1px solid ${tokens.border}` }}>
-        <Avatar sx={{ width: 30, height: 30, fontSize: 13, background: tokens.border, color: tokens.text }}>
-          {user?.name?.[0]?.toUpperCase()}
-        </Avatar>
-        <Box minWidth={0}>
-          <Typography noWrap sx={{ fontSize: 13, fontWeight: 500 }}>{user?.name}</Typography>
-          <Typography noWrap sx={{ fontSize: 12, color: tokens.muted, textTransform: "capitalize" }}>{user?.role}</Typography>
-        </Box>
-      </Box>
     </Box>
   );
 };

@@ -27,7 +27,7 @@ const OverviewTab = ({ data }) => {
   const m = METRICS[metric];
 
   return (
-    <Panel title="Monthly trend" caption={`Full year ${data.year}`} action={<MetricToggle value={metric} onChange={setMetric} />}>
+    <Panel title="Monthly trend" caption={`Year to date ${data.year}`} action={<MetricToggle value={metric} onChange={setMetric} />}>
       <RevenueChart
         current={data.monthly}
         valueKey={metric}
@@ -89,7 +89,7 @@ const CategoriesTab = ({ data }) => {
   const rows = [...data.categories]
     .sort((a, b) => b.value - a.value)
     .map((c) => ({ id: capitalize(c.name), label: capitalize(c.name), value: Math.round((c.value / total) * 1000) / 10 }));
-  const shades = [tokens.accent, `${tokens.accent}B3`, `${tokens.accent}80`, `${tokens.accent}4D`];
+  const shades = [tokens.accent, `${tokens.accent}CC`, `${tokens.accent}99`, `${tokens.accent}66`, `${tokens.accent}40`];
 
   return (
     <Box display="grid" gridTemplateColumns={{ xs: "1fr", md: "1fr 1fr" }} gap={2}>
@@ -137,10 +137,11 @@ const Sales = () => {
     <>
       <PageHeader title="Sales" subtitle={data ? `Revenue and units for ${data.year}` : "Revenue and units"} />
 
-      <Box display="grid" gridTemplateColumns={{ xs: "1fr", sm: "repeat(3, 1fr)" }} gap={2} mb={2.5}>
+      <Box display="grid" gridTemplateColumns={{ xs: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(4, 1fr)" }} gap={2} mb={2.5}>
         <StatCard label="Yearly revenue" loading={isLoading} value={data && formatCurrencyWhole(data.totals.revenue)} note={data && `Full year ${data.year}`} />
+        <StatCard label="Orders" loading={isLoading} value={data && formatNumber(data.totals.orders)} note={data && `Full year ${data.year}`} />
+        <StatCard label="Average order value" loading={isLoading} value={data && formatCurrencyWhole(data.totals.aov)} note="Paid orders only" />
         <StatCard label="Units sold" loading={isLoading} value={data && formatNumber(data.totals.units)} note={data && `Full year ${data.year}`} />
-        <StatCard label="Customers" loading={isLoading} value={data && formatNumber(data.totalCustomers)} note="All-time total" />
       </Box>
 
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, minHeight: 40 }}>

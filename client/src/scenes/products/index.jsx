@@ -20,7 +20,7 @@ import { capitalize, formatCurrency, formatNumber } from "utils/format";
 import ProductDrawer from "./ProductDrawer";
 
 // keep in sync with LOW_STOCK_THRESHOLD on the server
-const LOW_STOCK = 300;
+const LOW_STOCK = 50;
 
 const PRODUCT_FIELDS = [
   { name: "name", label: "Name", required: true },

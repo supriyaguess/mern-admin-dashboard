@@ -21,7 +21,7 @@ const Performance = () => {
   const { data, isLoading, isError } = useGetUserPerformanceQuery(userId);
 
   const sales = data?.sales || [];
-  const total = sales.reduce((sum, s) => sum + s.cost, 0);
+  const total = sales.reduce((sum, s) => sum + Number(s.cost), 0);
 
   return (
     <>

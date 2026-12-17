@@ -61,7 +61,7 @@ const Orders = () => {
 
   const columns = [
     { field: "_id", headerName: "Order", flex: 0.6, sortable: false, renderCell: ({ value }) => <span style={mono}>{shortId(value)}</span> },
-    { field: "userId", headerName: "Customer", flex: 0.7, renderCell: ({ value }) => <span style={mono}>{shortId(value)}</span> },
+    { field: "customerName", headerName: "Customer", flex: 0.8, valueGetter: (value, row) => value || shortId(row.userId) },
     { field: "placedAt", headerName: "Placed", flex: 0.8, valueFormatter: (value) => formatDate(value) },
     { field: "products", headerName: "Items", flex: 0.4, sortable: false, align: "right", headerAlign: "right", valueGetter: (value) => value?.length ?? 0 },
     { field: "cost", headerName: "Amount", flex: 0.7, align: "right", headerAlign: "right", valueFormatter: (value) => formatCurrency(value) },

@@ -36,7 +36,7 @@ const Dashboard = () => {
     <>
       <PageHeader
         title="Dashboard"
-        subtitle={data ? `Data through ${formatDate(data.range.dataThrough)} · ${rangeCaption(data.range)}` : "Loading store performance"}
+        subtitle={data ? `Data through ${formatDate(data.range.dataThrough)}` : "Loading store performance"}
         actions={
           <ToggleButtonGroup
             exclusive
@@ -67,26 +67,28 @@ const Dashboard = () => {
           note={noPriorNote}
         />
         <StatCard
-          label="Units sold"
-          loading={isLoading}
-          value={data && formatNumber(data.kpis.units.value)}
-          changePct={data?.kpis.units.changePct}
-          compareLabel={compareLabel}
-          note={noPriorNote}
-        />
-        <StatCard
           label="Orders"
           loading={isLoading}
           value={data && formatNumber(data.kpis.orders.value)}
           changePct={data?.kpis.orders.changePct}
           compareLabel={compareLabel}
-          note={noPriorNote}
+          note={data ? `${data.kpis.refundRate.value}% refunded` : noPriorNote}
         />
         <StatCard
-          label="Customers"
+          label="Average order value"
           loading={isLoading}
-          value={data && formatNumber(data.totalCustomers)}
-          note="All-time total"
+          value={data && formatCurrencyWhole(data.kpis.aov.value)}
+          changePct={data?.kpis.aov.changePct}
+          compareLabel={compareLabel}
+          note="Paid orders only"
+        />
+        <StatCard
+          label="Active customers"
+          loading={isLoading}
+          value={data && formatNumber(data.kpis.customers.value)}
+          changePct={data?.kpis.customers.changePct}
+          compareLabel={compareLabel}
+          note="Customers with a paid order"
         />
       </Box>
 
@@ -106,7 +108,7 @@ const Dashboard = () => {
         </Panel>
 
         <Box display="grid" gap={2} alignContent="start">
-          <Panel title="Sales by category" caption={data ? `Share of sales · full year ${data.year}` : undefined}>
+          <Panel title="Sales by category" caption={data ? "Share of paid sales in this range" : undefined}>
             {!data ? <Skeleton variant="rounded" height={160} /> : <CategoryBars categories={data.categories} />}
           </Panel>
 
@@ -142,6 +144,30 @@ const Dashboard = () => {
         </Box>
       </Box>
 
+      <Panel title="Top products" caption="By revenue in this range" padded={false} sx={{ mb: 2 }}>
+        {!data ? (
+          <Box p={2.5}><Skeleton variant="rounded" height={120} /></Box>
+        ) : data.topProducts.length === 0 ? (
+          <EmptyState title="No sales in this range" />
+        ) : (
+          <Table size="small" sx={{ "& td, & th": { borderColor: tokens.border, px: 2.5, py: 1.25 } }}>
+            <TableBody>
+              {data.topProducts.map((p, i) => (
+                <TableRow key={p._id} sx={{ "&:last-child td": { borderBottom: 0 } }}>
+                  <TableCell sx={{ width: 32, color: tokens.muted }}>{i + 1}</TableCell>
+                  <TableCell>
+                    <Typography variant="body2">{p.name}</Typography>
+                    <Typography variant="caption" sx={{ color: tokens.muted }}>{capitalize(p.category)}</Typography>
+                  </TableCell>
+                  <TableCell align="right" sx={{ color: tokens.muted }}>{formatNumber(p.units)} sold</TableCell>
+                  <TableCell align="right">{formatCurrencyWhole(p.revenue)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </Panel>
+
       <Panel
         title="Latest orders"
         caption="Most recently placed"
@@ -173,7 +199,7 @@ const Dashboard = () => {
                 {data.recentOrders.map((o) => (
                   <TableRow key={o._id} hover sx={{ "&:last-child td": { borderBottom: 0 } }}>
                     <TableCell sx={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12, color: tokens.muted }}>{shortId(o._id)}</TableCell>
-                    <TableCell sx={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12 }}>{shortId(o.userId)}</TableCell>
+                    <TableCell>{o.customerName || shortId(o.userId)}</TableCell>
                     <TableCell>{formatDate(o.placedAt)}</TableCell>
                     <TableCell align="right">{o.products?.length ?? 0}</TableCell>
                     <TableCell align="right">{formatCurrency(o.cost)}</TableCell>

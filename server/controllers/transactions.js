@@ -1,7 +1,8 @@
 import Transaction from "../models/Transaction.js";
+import User from "../models/User.js";
 import { invalidateAfterOrderChange } from "../services/cacheKeys.js";
 
-const SORTABLE_FIELDS = ["_id", "userId", "cost", "status", "placedAt"];
+const SORTABLE_FIELDS = ["_id", "customerName", "cost", "status", "placedAt"];
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -18,6 +19,7 @@ const buildSearchFilter = (search) => {
   if (!term) return {};
 
   const conditions = [
+    { customerName: { $regex: escapeRegex(term), $options: "i" } },
     { userId: { $regex: escapeRegex(term), $options: "i" } },
     { status: { $regex: escapeRegex(term), $options: "i" } },
   ];
@@ -51,7 +53,13 @@ export const getTransactions = async (req, res) => {
 };
 
 export const createTransaction = async (req, res) => {
-  const transaction = await Transaction.create(req.body);
+  const body = { ...req.body };
+  // orders store the customer's name, so look it up when it wasn't sent
+  if (!body.customerName && /^[a-f\d]{24}$/i.test(body.userId)) {
+    const customer = await User.findById(body.userId).select("name country");
+    if (customer) Object.assign(body, { customerName: customer.name, country: customer.country });
+  }
+  const transaction = await Transaction.create(body);
   await invalidateAfterOrderChange();
   res.status(201).json(transaction);
 };

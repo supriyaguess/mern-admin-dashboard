@@ -1,27 +1,40 @@
 import Product from "../models/Product.js";
-import ProductStat from "../models/ProductStat.js";
+import Transaction from "../models/Transaction.js";
 import { respondCached } from "../lib/cache.js";
 import { CACHE_KEYS, invalidateAfterProductChange } from "../services/cacheKeys.js";
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// Units and revenue per product and month, from paid orders.
 const loadProducts = async () => {
-  const products = await Product.find().lean();
+  const [products, rows] = await Promise.all([
+    Product.find().lean(),
+    Transaction.aggregate([
+      { $match: { status: "paid" } },
+      { $unwind: "$items" },
+      {
+        $group: {
+          _id: { id: "$items.productId", year: { $year: "$placedAt" }, month: { $month: "$placedAt" } },
+          units: { $sum: "$items.qty" },
+          sales: { $sum: { $multiply: ["$items.qty", "$items.price"] } },
+        },
+      },
+    ]),
+  ]);
 
-  // dailyData (365 rows per product) isn't used by the list, so leave it out
-  const stats = await ProductStat.find({
-    productId: { $in: products.map((p) => String(p._id)) },
-  })
-    .select("-dailyData")
-    .lean();
-
-  const statsByProduct = {};
-  for (const stat of stats) {
-    (statsByProduct[stat.productId] ||= []).push(stat);
+  const stats = new Map();
+  for (const { _id, units, sales } of rows) {
+    const key = String(_id.id);
+    const stat = stats.get(key) || { year: _id.year, yearlySalesTotal: 0, yearlyTotalSoldUnits: 0, monthlyData: MONTHS.map((month) => ({ month, totalSales: 0, totalUnits: 0 })) };
+    stat.year = Math.max(stat.year, _id.year);
+    stat.yearlySalesTotal += sales;
+    stat.yearlyTotalSoldUnits += units;
+    stat.monthlyData[_id.month - 1].totalSales += sales;
+    stat.monthlyData[_id.month - 1].totalUnits += units;
+    stats.set(key, stat);
   }
 
-  return products.map((product) => ({
-    ...product,
-    stat: statsByProduct[String(product._id)] || [],
-  }));
+  return products.map((product) => ({ ...product, stat: stats.has(String(product._id)) ? [stats.get(String(product._id))] : [] }));
 };
 
 export const getProducts = (req, res) => respondCached(req, res, CACHE_KEYS.products, loadProducts);
@@ -46,7 +59,6 @@ export const deleteProduct = async (req, res) => {
   const product = await Product.findByIdAndDelete(req.params.id);
   if (!product) return res.status(404).json({ message: "Product not found" });
 
-  await ProductStat.deleteMany({ productId: String(product._id) });
   await invalidateAfterProductChange();
   res.status(200).json({ message: "Product deleted" });
 };

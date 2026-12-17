@@ -1,42 +1,54 @@
-// Usage: node scripts/seed.js
-// Fills only the empty collections, so it is safe to run more than once.
+// Usage:
+//   node scripts/seed.js            fill empty collections only (safe to re-run)
+//   node scripts/seed.js --reset    back up, then replace the demo data
+//
+// --reset removes products, orders, affiliate stats and the demo customers
+// (the old seed users and anything @demo.shop). Accounts you registered
+// yourself, including superadmins, are kept.
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import Product from "../models/Product.js";
-import ProductStat from "../models/ProductStat.js";
 import Transaction from "../models/Transaction.js";
-import OverallStat from "../models/OverallStat.js";
 import AffiliateStat from "../models/AffiliateStat.js";
-import { demoStatus, demoPlacedAt } from "../lib/demoOrderFields.js";
-import {
-  dataUser, dataProduct, dataProductStat,
-  dataTransaction, dataOverallStat, dataAffiliateStat,
-} from "../data/index.js";
+import { buildDemoData, DEMO_EMAIL_DOMAIN } from "./demo/build.js";
+import { backupDatabase } from "./backup.js";
 
 dotenv.config();
 await mongoose.connect(process.env.MONGO_URL);
 
-const seedIfEmpty = async (Model, data, label, transform) => {
-  if ((await Model.estimatedDocumentCount()) > 0) return console.log(`skip ${label} (already has data)`);
-  await Model.insertMany(transform ? await transform(data) : data);
-  console.log(`seeded ${label}: ${data.length}`);
-};
+const reset = process.argv.includes("--reset");
 
-// the seed file stores plaintext passwords, so hash them before inserting
-await seedIfEmpty(User, dataUser, "users", (rows) =>
-  Promise.all(rows.map(async (u) => ({ ...u, password: await bcrypt.hash(u.password, 10) })))
-);
-await seedIfEmpty(Product, dataProduct, "products");
-await seedIfEmpty(ProductStat, dataProductStat, "productStats");
-// seed orders have no status/date, so derive stable demo values from their position
-const { dailyData } = dataOverallStat[0];
-const [firstDay, lastDay] = [dailyData[0].date, dailyData[dailyData.length - 1].date];
-await seedIfEmpty(Transaction, dataTransaction, "transactions", (rows) =>
-  rows.map((t, i) => ({ ...t, status: demoStatus(i), placedAt: demoPlacedAt(i, firstDay, lastDay) }))
-);
-await seedIfEmpty(OverallStat, dataOverallStat, "overallStats");
-await seedIfEmpty(AffiliateStat, dataAffiliateStat, "affiliateStats");
+if (reset) {
+  console.log("backup written to", await backupDatabase());
 
+  // ids of the users from the original tutorial seed, if the file is still around
+  let oldIds = [];
+  try {
+    oldIds = (await import("../data/index.js")).dataUser.map((u) => u._id);
+  } catch {
+    // data file removed, nothing to clean up
+  }
+  const removed = await User.deleteMany({
+    $or: [{ _id: { $in: oldIds } }, { email: new RegExp(`@${DEMO_EMAIL_DOMAIN.replace(".", "\\.")}$`, "i") }],
+  });
+  console.log(`removed ${removed.deletedCount} demo users`);
+  await Promise.all([Product.deleteMany({}), Transaction.deleteMany({}), AffiliateStat.deleteMany({})]);
+} else if ((await Transaction.estimatedDocumentCount()) > 0) {
+  console.log("orders already exist, nothing to do (use --reset to replace the demo data)");
+  await mongoose.disconnect();
+  process.exit(0);
+}
+
+// the last full day, so "today" is never a half-empty data point
+const endDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const demo = buildDemoData({ endDate, passwordHash: await bcrypt.hash("demo-customer-not-for-login", 10) });
+
+await User.insertMany(demo.users);
+await Product.insertMany(demo.products);
+await Transaction.insertMany(demo.orders, { ordered: false });
+await AffiliateStat.insertMany(demo.affiliateStats);
+
+console.log(`seeded ${demo.users.length} users, ${demo.products.length} products, ${demo.orders.length} orders (through ${endDate})`);
 await mongoose.disconnect();

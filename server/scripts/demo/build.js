@@ -3,6 +3,7 @@
 // match what the real app writes.
 import mongoose from "mongoose";
 import { CATALOG, REFUND_RATE } from "./catalog.js";
+import { PRODUCT_IMAGES } from "./images.js";
 import { FIRST, LAST, PLACES, OCCUPATIONS } from "./people.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -48,6 +49,7 @@ export const buildDemoData = ({ endDate, passwordHash, customers = 400, admins =
     description,
     rating: Math.round((3.4 + rand() * 1.5) * 10) / 10,
     supply: Math.floor(10 + rand() * 390),
+    ...PRODUCT_IMAGES[name],
   }));
   const ranked = [...products].sort(() => rand() - 0.5);
   // cheaper products also sell more often

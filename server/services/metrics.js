@@ -145,7 +145,16 @@ const topProducts = async (from, to, limit = 5) => {
     { $sort: { revenue: -1 } },
     { $limit: limit },
   ]);
-  return rows.map((r) => ({ _id: r._id, name: r.name, category: r.category, units: r.units, revenue: round(r.revenue) }));
+  const images = await Product.find({ _id: { $in: rows.map((r) => r._id) } }).select("imageUrl").lean();
+  const imageById = new Map(images.map((p) => [String(p._id), p.imageUrl]));
+  return rows.map((r) => ({
+    _id: r._id,
+    name: r.name,
+    category: r.category,
+    imageUrl: imageById.get(String(r._id)),
+    units: r.units,
+    revenue: round(r.revenue),
+  }));
 };
 
 // Single source for dashboard numbers, so any other consumer (e.g. a chatbot

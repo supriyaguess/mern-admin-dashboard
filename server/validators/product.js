@@ -7,4 +7,5 @@ export const productSchema = z.object({
   category: z.string().trim().min(1).max(50),
   rating: z.coerce.number().min(0).max(5).optional().default(0),
   supply: z.coerce.number().int().min(0).optional().default(0),
+  imageUrl: z.string().trim().url().max(500).startsWith("https://").optional().or(z.literal("")),
 });

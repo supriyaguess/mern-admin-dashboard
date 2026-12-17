@@ -8,6 +8,9 @@ const ProductSchema = new mongoose.Schema(
         category: String,
         rating: Number,
         supply: Number,
+        imageUrl: String,
+        imageCredit: String,
+        imageSource: String,
         // vector used by the assistant's product search; not returned by normal queries
         embedding: { type: [Number], select: false },
     }  ,

@@ -49,7 +49,10 @@ const navItems = [
   { text: "Performance", icon: <TrendingUpOutlined /> },
 ];
 
+const ADMIN_ONLY = ["Customers", "Admin", "Performance", "Management"];
+
 const Sidebar = ({
+  user,
   drawerWidth,
   isSidebarOpen,
   setIsSidebarOpen,
@@ -59,6 +62,7 @@ const Sidebar = ({
   const navigate = useNavigate();
   const theme = useTheme();
   const [active, setActive] = useState("");
+  const isAdmin = ["admin", "superadmin"].includes(user?.role);
 
   useEffect(() => {
     setActive(pathname.substring(1));
@@ -95,7 +99,9 @@ const Sidebar = ({
       {/* MENU (SCROLLABLE) */}
       <Box flexGrow={1} overflow="auto">
         <List>
-          {navItems.map(({ text, icon }) =>
+          {navItems
+            .filter(({ text }) => isAdmin || !ADMIN_ONLY.includes(text))
+            .map(({ text, icon }) =>
             !icon ? (
               <Typography
                 key={text}
@@ -135,8 +141,8 @@ const Sidebar = ({
         />
 
         <Box>
-          <Typography fontWeight="bold">Supriya</Typography>
-          <Typography fontSize="0.8rem">Pharmacist</Typography>
+          <Typography fontWeight="bold">{user?.name}</Typography>
+          <Typography fontSize="0.8rem">{user?.occupation || user?.role}</Typography>
         </Box>
 
         <SettingsOutlined sx={{ marginLeft: "auto" }} />

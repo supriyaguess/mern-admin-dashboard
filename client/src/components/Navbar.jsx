@@ -21,6 +21,7 @@ import {
 } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { setMode } from "state";
+import { logout } from "state/authSlice";
 import FlexBetween from "components/FlexBetween";
 import profileImage from "assets/profile.jpeg";
 
@@ -96,10 +97,10 @@ const Navbar = ({ user, isSidebarOpen, setIsSidebarOpen }) => {
 
               <Box textAlign="left">
                 <Typography fontWeight="bold" fontSize="0.85rem">
-                  {user?.name || "Admin User"}
+                  {user?.name}
                 </Typography>
                 <Typography fontSize="0.75rem">
-                  {user?.occupation || "Administrator"}
+                  {user?.occupation || user?.role}
                 </Typography>
               </Box>
 
@@ -111,7 +112,7 @@ const Navbar = ({ user, isSidebarOpen, setIsSidebarOpen }) => {
               open={isOpen}
               onClose={() => setAnchorEl(null)}
             >
-              <MenuItem>Log Out</MenuItem>
+              <MenuItem onClick={() => dispatch(logout())}>Log Out</MenuItem>
             </Menu>
           </FlexBetween>
         </FlexBetween>

@@ -8,8 +8,8 @@ import CustomColumnMenu from "components/DataGridCustomColumnMenu";
 
 const Performance = () => {
   const theme = useTheme();
-  const userId = useSelector((state) => state.global.userId);
-  const { data, isLoading } = useGetUserPerformanceQuery(userId);
+  const userId = useSelector((state) => state.auth.user?._id);
+  const { data, isLoading, isError } = useGetUserPerformanceQuery(userId);
 
   const columns = [
     {
@@ -48,6 +48,7 @@ const Performance = () => {
         title="PERFORMANCE"
         subtitle="Track your Affiliate Sales Performance Here"
       />
+      {isError && <Box mt="1rem">No affiliate performance data for your account.</Box>}
       <Box
         mt="40px"
         height="75vh"
@@ -77,7 +78,7 @@ const Performance = () => {
         }}
       >
         <DataGrid
-          loading={isLoading || !data}
+          loading={isLoading}
           getRowId={(row) => row._id}
           rows={(data && data.sales) || []}
           columns={columns}

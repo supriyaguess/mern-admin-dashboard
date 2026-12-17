@@ -10,6 +10,9 @@ const light = {
   accent: "#0F766E",
   accentSoft: "#D9F5EF",
   onAccent: "#FFFFFF",
+  // the assistant gets its own colour so it stands apart from the UI accent
+  ai: "#6D4AFF",
+  aiSoft: "#EEE9FF",
   hover: "#F5F5F4",
   success: "#15803D",
   successBg: "#DCFCE7",
@@ -29,6 +32,8 @@ const dark = {
   accent: "#2DD4BF",
   accentSoft: "#10302D",
   onAccent: "#0E0F11",
+  ai: "#8B7CFF",
+  aiSoft: "#24204A",
   hover: "#1E2024",
   success: "#4ADE80",
   successBg: "#14281B",

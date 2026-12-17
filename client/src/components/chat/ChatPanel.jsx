@@ -150,8 +150,8 @@ const ChatPanel = ({ open, onClose }) => {
     >
       <Box display="flex" alignItems="center" justifyContent="space-between" px={2} height={56} flexShrink={0} sx={{ borderBottom: `1px solid ${tokens.border}` }}>
         <Box display="flex" alignItems="center" gap={1}>
-          <AutoAwesome sx={{ fontSize: 18, color: tokens.accent }} />
-          <Typography variant="h5">Assistant</Typography>
+          <AutoAwesome sx={{ fontSize: 18, color: tokens.ai }} />
+          <Typography variant="h5">Nova</Typography>
           {PAGE_NAMES[pathname] && <Chip size="small" label={PAGE_NAMES[pathname]} sx={{ height: 22, color: tokens.muted, background: tokens.hover }} />}
         </Box>
         <Box>
@@ -162,7 +162,7 @@ const ChatPanel = ({ open, onClose }) => {
               </IconButton>
             </span>
           </Tooltip>
-          <IconButton onClick={onClose} aria-label="Close assistant" size="small">
+          <IconButton onClick={onClose} aria-label="Close Nova" size="small">
             <CloseRounded fontSize="small" />
           </IconButton>
         </Box>
@@ -171,12 +171,12 @@ const ChatPanel = ({ open, onClose }) => {
       <Box flex={1} minHeight={0} overflow="auto" px={2} py={2} display="flex" flexDirection="column" gap={1.5}>
         {!messages.length && (
           <Box my="auto" textAlign="center">
-            <AutoAwesome sx={{ fontSize: 28, color: tokens.accent, mb: 1 }} />
+            <AutoAwesome sx={{ fontSize: 28, color: tokens.ai, mb: 1 }} />
             <Typography variant="h5" mb={0.5}>
-              Ask about your store's sales, orders and products
+              Hi, I'm Nova. Ask me about your sales, orders and products.
             </Typography>
             <Typography variant="caption" sx={{ color: tokens.muted }}>
-              Answers use your dashboard data, which is demo data.
+              Answers come from your live dashboard data.
             </Typography>
             <Box display="flex" flexWrap="wrap" justifyContent="center" gap={1} mt={2.5}>
               {suggestions.map((text) => (
@@ -199,7 +199,7 @@ const ChatPanel = ({ open, onClose }) => {
                   lineHeight: 1.55,
                   wordBreak: "break-word",
                   ...(isUser
-                    ? { background: tokens.accent, color: tokens.onAccent, whiteSpace: "pre-wrap" }
+                    ? { background: tokens.ai, color: "#FFFFFF", whiteSpace: "pre-wrap" }
                     : { background: tokens.hover, color: tokens.text, border: `1px solid ${tokens.border}` }),
                 }}
               >
@@ -249,7 +249,7 @@ const ChatPanel = ({ open, onClose }) => {
           ) : (
             <Tooltip title="Send">
               <span>
-                <IconButton onClick={() => send(input)} disabled={!input.trim()} aria-label="Send" sx={{ background: tokens.accent, color: tokens.onAccent, "&:hover": { background: tokens.accent, opacity: 0.9 } }}>
+                <IconButton onClick={() => send(input)} disabled={!input.trim()} aria-label="Send" sx={{ background: tokens.ai, color: "#FFFFFF", "&:hover": { background: tokens.ai, opacity: 0.9 } }}>
                   <SendRounded fontSize="small" />
                 </IconButton>
               </span>

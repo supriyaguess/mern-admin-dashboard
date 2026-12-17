@@ -1,17 +1,15 @@
 import React, { useState } from "react";
 import { Avatar, Box, Button, Divider, IconButton, Menu, MenuItem, Tooltip, Typography, useMediaQuery, useTheme } from "@mui/material";
-import { AutoAwesome, DarkModeOutlined, LightModeOutlined, LogoutOutlined, MenuRounded } from "@mui/icons-material";
+import { DarkModeOutlined, LightModeOutlined, LogoutOutlined, MenuRounded } from "@mui/icons-material";
 import { useDispatch } from "react-redux";
 import { setMode } from "state";
 import { logout } from "state/authSlice";
-import ChatPanel from "components/chat/ChatPanel";
 
 const Navbar = ({ user, onToggleSidebar }) => {
   const dispatch = useDispatch();
   const theme = useTheme();
   const { tokens } = theme;
   const [anchorEl, setAnchorEl] = useState(null);
-  const [chatOpen, setChatOpen] = useState(false);
   const isDark = theme.palette.mode === "dark";
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
@@ -39,11 +37,6 @@ const Navbar = ({ user, onToggleSidebar }) => {
       </Box>
 
       <Box display="flex" alignItems="center" gap={1}>
-        <Tooltip title="Ask the assistant">
-          <IconButton onClick={() => setChatOpen(true)} aria-label="Open assistant">
-            <AutoAwesome />
-          </IconButton>
-        </Tooltip>
         <Tooltip title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
           <IconButton onClick={() => dispatch(setMode())} aria-label="Toggle colour mode">
             {isDark ? <LightModeOutlined /> : <DarkModeOutlined />}
@@ -69,7 +62,6 @@ const Navbar = ({ user, onToggleSidebar }) => {
         </Menu>
       </Box>
 
-      <ChatPanel open={chatOpen} onClose={() => setChatOpen(false)} />
     </Box>
   );
 };

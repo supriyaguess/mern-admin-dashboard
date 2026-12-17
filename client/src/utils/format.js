@@ -1,18 +1,18 @@
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const usdCompact = new Intl.NumberFormat("en-US", {
+const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+const inrCompact = new Intl.NumberFormat("en-IN", {
   style: "currency",
-  currency: "USD",
+  currency: "INR",
   notation: "compact",
   maximumFractionDigits: 1,
 });
-const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const compact = new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 });
 
-const usdWhole = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const inrWhole = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
-export const formatCurrencyWhole = (value) => usdWhole.format(Number(value) || 0);
-export const formatCurrency = (value) => usd.format(Number(value) || 0);
-export const formatCurrencyCompact = (value) => usdCompact.format(Number(value) || 0);
-export const formatNumber = (value) => new Intl.NumberFormat("en-US").format(Number(value) || 0);
+export const formatCurrencyWhole = (value) => inrWhole.format(Number(value) || 0);
+export const formatCurrency = (value) => inr.format(Number(value) || 0);
+export const formatCurrencyCompact = (value) => inrCompact.format(Number(value) || 0);
+export const formatNumber = (value) => new Intl.NumberFormat("en-IN").format(Number(value) || 0);
 export const formatCompact = (value) => compact.format(Number(value) || 0);
 
 // "2021-12-31" -> "31 Dec 2021"   (date strings are treated as UTC calendar dates)

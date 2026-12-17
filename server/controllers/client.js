@@ -2,7 +2,7 @@ import User from "../models/User.js";
 import getCountryIso3 from "country-iso-2-to-3";
 
 export const getGeography = async (req, res) => {
-  const users = await User.find().select("country");
+  const users = await User.find({ role: "user" }).select("country");
 
   const counts = {};
   for (const { country } of users) {

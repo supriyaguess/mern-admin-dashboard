@@ -1,6 +1,6 @@
 import Transaction from "../models/Transaction.js";
 
-const SORTABLE_FIELDS = ["_id", "userId", "cost", "createdAt"];
+const SORTABLE_FIELDS = ["_id", "userId", "cost", "status", "placedAt"];
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -16,7 +16,10 @@ const buildSearchFilter = (search) => {
   const term = search.trim();
   if (!term) return {};
 
-  const conditions = [{ userId: { $regex: escapeRegex(term), $options: "i" } }];
+  const conditions = [
+    { userId: { $regex: escapeRegex(term), $options: "i" } },
+    { status: { $regex: escapeRegex(term), $options: "i" } },
+  ];
   if (!Number.isNaN(Number(term))) conditions.push({ cost: Number(term) });
   return { $or: conditions };
 };
@@ -28,6 +31,7 @@ export const getTransactions = async (req, res) => {
   let sort;
   try {
     sort = parseSort(req.query.sort);
+    if (!Object.keys(sort).length) sort = { placedAt: -1 };
   } catch {
     return res.status(400).json({ message: "Invalid sort parameter" });
   }

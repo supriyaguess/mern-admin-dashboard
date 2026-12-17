@@ -9,6 +9,7 @@ import ProductStat from "../models/ProductStat.js";
 import Transaction from "../models/Transaction.js";
 import OverallStat from "../models/OverallStat.js";
 import AffiliateStat from "../models/AffiliateStat.js";
+import { demoStatus, demoPlacedAt } from "../lib/demoOrderFields.js";
 import {
   dataUser, dataProduct, dataProductStat,
   dataTransaction, dataOverallStat, dataAffiliateStat,
@@ -29,7 +30,12 @@ await seedIfEmpty(User, dataUser, "users", (rows) =>
 );
 await seedIfEmpty(Product, dataProduct, "products");
 await seedIfEmpty(ProductStat, dataProductStat, "productStats");
-await seedIfEmpty(Transaction, dataTransaction, "transactions");
+// seed orders have no status/date, so derive stable demo values from their position
+const { dailyData } = dataOverallStat[0];
+const [firstDay, lastDay] = [dailyData[0].date, dailyData[dailyData.length - 1].date];
+await seedIfEmpty(Transaction, dataTransaction, "transactions", (rows) =>
+  rows.map((t, i) => ({ ...t, status: demoStatus(i), placedAt: demoPlacedAt(i, firstDay, lastDay) }))
+);
 await seedIfEmpty(OverallStat, dataOverallStat, "overallStats");
 await seedIfEmpty(AffiliateStat, dataAffiliateStat, "affiliateStats");
 

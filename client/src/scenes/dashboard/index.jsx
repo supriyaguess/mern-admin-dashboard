@@ -96,7 +96,7 @@ const Dashboard = () => {
           title="Revenue"
           caption={data ? `${rangeCaption(data.range)}${data.series.previous ? " · dashed line is the previous period" : ""}` : undefined}
         >
-          {isLoading ? (
+          {!data ? (
             <Skeleton variant="rounded" height={300} />
           ) : (
             <Box sx={{ flex: 1, minHeight: 320, opacity: isFetching ? 0.5 : 1, transition: "opacity 150ms" }}>
@@ -107,7 +107,7 @@ const Dashboard = () => {
 
         <Box display="grid" gap={2} alignContent="start">
           <Panel title="Sales by category" caption={data ? `Share of sales · full year ${data.year}` : undefined}>
-            {isLoading ? <Skeleton variant="rounded" height={160} /> : <CategoryBars categories={data.categories} />}
+            {!data ? <Skeleton variant="rounded" height={160} /> : <CategoryBars categories={data.categories} />}
           </Panel>
 
           <Panel
@@ -121,7 +121,7 @@ const Dashboard = () => {
               )
             }
           >
-            {isLoading ? (
+            {!data ? (
               <Skeleton variant="rounded" height={120} />
             ) : data.lowStock.items.length === 0 ? (
               <Typography variant="body2" sx={{ color: tokens.muted }}>All products are well stocked.</Typography>
@@ -152,7 +152,7 @@ const Dashboard = () => {
           </Link>
         }
       >
-        {isLoading ? (
+        {!data ? (
           <Box p={2.5}><Skeleton variant="rounded" height={200} /></Box>
         ) : data.recentOrders.length === 0 ? (
           <EmptyState title="No orders yet" />

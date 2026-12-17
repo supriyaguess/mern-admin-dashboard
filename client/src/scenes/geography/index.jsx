@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Box, Skeleton, Typography, useTheme } from "@mui/material";
+import { Alert, Box, Skeleton, Typography, useTheme } from "@mui/material";
 import { ResponsiveChoropleth } from "@nivo/geo";
 import { useGetGeographyQuery } from "state/api";
 import { geoData } from "state/geoData";
@@ -12,7 +12,8 @@ const RAMP = ["33", "55", "80", "B3", "FF"];
 
 const Geography = () => {
   const { tokens } = useTheme();
-  const { data, isLoading } = useGetGeographyQuery();
+  const { data, isLoading: loading, isError } = useGetGeographyQuery();
+  const isLoading = loading || !data;
   const nivoTheme = useMemo(() => getNivoTheme(tokens), [tokens]);
 
   const max = Math.max(...(data || []).map((d) => d.value), 1);
@@ -22,6 +23,8 @@ const Geography = () => {
   return (
     <>
       <PageHeader title="Geography" subtitle={data ? `${total} customers across ${data.length} countries` : "Where your customers are"} />
+
+      {isError && <Alert severity="error" sx={{ mb: 2 }}>Couldn't load geography data.</Alert>}
 
       <Box display="grid" gridTemplateColumns={{ xs: "1fr", lg: "3fr 1fr" }} gap={2}>
         <Panel title="Customers by country" caption="Stronger colour means more customers" padded={false}>

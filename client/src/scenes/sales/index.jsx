@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Box, Tab, Tabs, TextField, ToggleButton, ToggleButtonGroup, Typography, Skeleton, useTheme } from "@mui/material";
+import { Alert, Box, Tab, Tabs, TextField, ToggleButton, ToggleButtonGroup, Typography, Skeleton, useTheme } from "@mui/material";
 import { ResponsivePie } from "@nivo/pie";
 import { useGetSalesQuery } from "state/api";
 import PageHeader from "components/PageHeader";
@@ -129,7 +129,8 @@ const CategoriesTab = ({ data }) => {
 const TABS = ["Overview", "Daily", "Categories"];
 
 const Sales = () => {
-  const { data, isLoading } = useGetSalesQuery();
+  const { data, isLoading: loading, isError } = useGetSalesQuery();
+  const isLoading = loading;
   const [tab, setTab] = useState(0);
 
   return (
@@ -146,7 +147,7 @@ const Sales = () => {
         {TABS.map((label) => <Tab key={label} label={label} />)}
       </Tabs>
 
-      {isLoading ? <Skeleton variant="rounded" height={360} /> : tab === 0 ? <OverviewTab data={data} /> : tab === 1 ? <DailyTab data={data} /> : <CategoriesTab data={data} />}
+      {isError ? <Alert severity="error">Couldn't load sales data.</Alert> : !data ? <Skeleton variant="rounded" height={360} /> : tab === 0 ? <OverviewTab data={data} /> : tab === 1 ? <DailyTab data={data} /> : <CategoriesTab data={data} />}
     </>
   );
 };

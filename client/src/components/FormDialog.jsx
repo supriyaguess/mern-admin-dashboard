@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-  Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField,
+  Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, TextField,
 } from "@mui/material";
 
 // builds a readable message from an RTK Query unwrap() error
@@ -9,7 +9,8 @@ export const getErrorMessage = (err) =>
   err?.data?.message ||
   "Something went wrong";
 
-// Shared add/edit dialog. `fields` is [{ name, label, type, required, multiline }].
+// Shared add/edit dialog. `fields` is [{ name, label, type, required, multiline, options }].
+// `options` ([{ value, label }]) turns a field into a select.
 // `onSubmit(values)` must return a promise; a rejection is shown inside the dialog.
 const FormDialog = ({ open, title, fields, initialValues = {}, submitLabel = "Save", onSubmit, onClose }) => {
   const [values, setValues] = useState({});
@@ -45,17 +46,24 @@ const FormDialog = ({ open, title, fields, initialValues = {}, submitLabel = "Sa
         <DialogTitle>{title}</DialogTitle>
         <DialogContent sx={{ display: "grid", gap: "1rem", pt: "1rem !important" }}>
           {error && <Alert severity="error">{error}</Alert>}
-          {fields.map(({ name, label, type = "text", required, multiline }) => (
+          {fields.map(({ name, label, type = "text", required, multiline, options }) => (
             <TextField
               key={name}
               name={name}
               label={label}
               type={type}
+              select={Boolean(options)}
               required={required}
               multiline={multiline}
+              minRows={multiline ? 3 : undefined}
               value={values[name] ?? ""}
               onChange={(e) => setValues({ ...values, [name]: e.target.value })}
-            />
+              slotProps={type === "date" || type === "datetime-local" ? { inputLabel: { shrink: true } } : undefined}
+            >
+              {options?.map((o) => (
+                <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>
+              ))}
+            </TextField>
           ))}
         </DialogContent>
         <DialogActions sx={{ p: "0 1.5rem 1rem" }}>

@@ -1,93 +1,47 @@
 import React from "react";
-import { Box, useTheme } from "@mui/material";
-import { useGetUserPerformanceQuery } from "state/api";
+import { Box } from "@mui/material";
 import { useSelector } from "react-redux";
-import { DataGrid } from "@mui/x-data-grid";
-import Header from "components/Header";
-import CustomColumnMenu from "components/DataGridCustomColumnMenu";
+import { useGetUserPerformanceQuery } from "state/api";
+import PageHeader from "components/PageHeader";
+import StatCard from "components/StatCard";
+import DataTable from "components/DataTable";
+import { formatCurrency, formatDate, formatNumber, shortId } from "utils/format";
+
+const mono = { fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12 };
+
+const columns = [
+  { field: "_id", headerName: "Order", flex: 0.6, renderCell: ({ value }) => <span style={mono}>{shortId(value)}</span> },
+  { field: "placedAt", headerName: "Placed", flex: 0.8, valueFormatter: (value) => (value ? formatDate(value) : "") },
+  { field: "products", headerName: "Items", flex: 0.4, align: "right", headerAlign: "right", valueGetter: (value) => value?.length ?? 0 },
+  { field: "cost", headerName: "Amount", flex: 0.7, align: "right", headerAlign: "right", valueFormatter: (value) => formatCurrency(value) },
+];
 
 const Performance = () => {
-  const theme = useTheme();
   const userId = useSelector((state) => state.auth.user?._id);
   const { data, isLoading, isError } = useGetUserPerformanceQuery(userId);
 
-  const columns = [
-    {
-      field: "_id",
-      headerName: "ID",
-      flex: 1,
-    },
-    {
-      field: "userId",
-      headerName: "User ID",
-      flex: 1,
-    },
-    {
-      field: "createdAt",
-      headerName: "CreatedAt",
-      flex: 1,
-    },
-    {
-      field: "products",
-      headerName: "# of Products",
-      flex: 0.5,
-      sortable: false,
-      renderCell: (params) => params.value.length,
-    },
-    {
-      field: "cost",
-      headerName: "Cost",
-      flex: 1,
-      renderCell: (params) => `$${Number(params.value).toFixed(2)}`,
-    },
-  ];
+  const sales = data?.sales || [];
+  const total = sales.reduce((sum, s) => sum + s.cost, 0);
 
   return (
-    <Box m="1.5rem 2.5rem">
-      <Header
-        title="PERFORMANCE"
-        subtitle="Track your Affiliate Sales Performance Here"
-      />
-      {isError && <Box mt="1rem">No affiliate performance data for your account.</Box>}
-      <Box
-        mt="40px"
-        height="75vh"
-        sx={{
-          "& .MuiDataGrid-root": {
-            border: "none",
-          },
-          "& .MuiDataGrid-cell": {
-            borderBottom: "none",
-          },
-          "& .MuiDataGrid-columnHeaders": {
-            backgroundColor: theme.palette.background.alt,
-            color: theme.palette.secondary[100],
-            borderBottom: "none",
-          },
-          "& .MuiDataGrid-virtualScroller": {
-            backgroundColor: theme.palette.primary.light,
-          },
-          "& .MuiDataGrid-footerContainer": {
-            backgroundColor: theme.palette.background.alt,
-            color: theme.palette.secondary[100],
-            borderTop: "none",
-          },
-          "& .MuiDataGrid-toolbarContainer .MuiButton-text": {
-            color: `${theme.palette.secondary[200]} !important`,
-          },
-        }}
-      >
-        <DataGrid
-          loading={isLoading}
-          getRowId={(row) => row._id}
-          rows={(data && data.sales) || []}
-          columns={columns}
-          components={{
-            ColumnMenu: CustomColumnMenu,
-          }}
-        />
+    <>
+      <PageHeader title="Performance" subtitle="Affiliate sales attributed to your account" />
+
+      <Box display="grid" gridTemplateColumns={{ xs: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(4, 1fr)" }} gap={2} mb={2.5}>
+        <StatCard label="Affiliate sales" loading={isLoading} value={formatNumber(sales.length)} note="All-time" />
+        <StatCard label="Sales value" loading={isLoading} value={formatCurrency(total)} note="All-time" />
       </Box>
-    </Box>
+
+      <DataTable
+        loading={isLoading}
+        rows={sales}
+        columns={columns}
+        height="calc(100vh - 380px)"
+        emptyTitle={isError ? "No affiliate data for your account" : "No affiliate sales yet"}
+        emptyDescription="Sales appear here once orders are attributed to you."
+        pageSizeOptions={[25, 50]}
+      />
+    </>
   );
 };
 

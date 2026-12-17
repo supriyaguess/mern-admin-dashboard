@@ -1,207 +1,191 @@
-import React from "react";
-import FlexBetween from "components/FlexBetween";
-import Header from "components/Header";
-import {
-  DownloadOutlined,
-  Email,
-  PointOfSale,
-  PersonAdd,
-  Traffic,
-} from "@mui/icons-material";
-import {
-  Box,
-  Button,
-  Typography,
-  useTheme,
-  useMediaQuery,
-} from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
-import BreakdownChart from "components/BreakdownChart";
-import OverviewChart from "components/OverviewChart";
+import React, { useState } from "react";
+import { Alert, Box, Link, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { Link as RouterLink } from "react-router-dom";
 import { useGetDashboardQuery } from "state/api";
-import StatBox from "components/StatBox";
+import PageHeader from "components/PageHeader";
+import Panel from "components/Panel";
+import StatCard from "components/StatCard";
+import StatusChip from "components/StatusChip";
+import RevenueChart from "components/RevenueChart";
+import CategoryBars from "components/CategoryBars";
+import EmptyState from "components/EmptyState";
+import { capitalize, formatCurrency, formatCurrencyWhole, formatDate, formatNumber, shortId } from "utils/format";
+
+const RANGES = [
+  { key: "7d", label: "7D" },
+  { key: "30d", label: "30D" },
+  { key: "90d", label: "90D" },
+  { key: "1y", label: "Full year" },
+];
+
+const rangeCaption = ({ key, days, from, to }) =>
+  key === "1y"
+    ? `Full dataset · ${formatDate(from, false)} – ${formatDate(to)}`
+    : `Last ${days} days of data · ${formatDate(from, false)} – ${formatDate(to)}`;
 
 const Dashboard = () => {
-  const theme = useTheme();
-  const isNonMediumScreens = useMediaQuery("(min-width: 1200px)");
-  const { data, isLoading } = useGetDashboardQuery();
+  const { tokens } = useTheme();
+  const isWide = useMediaQuery("(min-width: 1100px)");
+  const [range, setRange] = useState("30d");
+  const { data, isLoading, isFetching, isError } = useGetDashboardQuery(range);
 
-  const columns = [
-    {
-      field: "_id",
-      headerName: "ID",
-      flex: 1,
-    },
-    {
-      field: "userId",
-      headerName: "User ID",
-      flex: 1,
-    },
-    {
-      field: "createdAt",
-      headerName: "CreatedAt",
-      flex: 1,
-    },
-    {
-      field: "products",
-      headerName: "# of Products",
-      flex: 0.5,
-      sortable: false,
-      renderCell: (params) => params.value.length,
-    },
-    {
-      field: "cost",
-      headerName: "Cost",
-      flex: 1,
-      renderCell: (params) => `$${Number(params.value).toFixed(2)}`,
-    },
-  ];
+  const compareLabel = data ? `vs previous ${data.range.days} days` : "";
+  const noPriorNote = range === "1y" ? "Full-year total" : "No earlier period to compare";
 
   return (
-    <Box m="1.5rem 2.5rem">
-      <FlexBetween>
-        <Header title="DASHBOARD" subtitle="Welcome to your dashboard" />
-
-        <Box>
-          <Button
-            sx={{
-              backgroundColor: theme.palette.secondary.light,
-              color: theme.palette.background.alt,
-              fontSize: "14px",
-              fontWeight: "bold",
-              padding: "10px 20px",
-            }}
+    <>
+      <PageHeader
+        title="Dashboard"
+        subtitle={data ? `Data through ${formatDate(data.range.dataThrough)} · ${rangeCaption(data.range)}` : "Loading store performance"}
+        actions={
+          <ToggleButtonGroup
+            exclusive
+            size="small"
+            value={range}
+            onChange={(_, value) => value && setRange(value)}
+            aria-label="Date range"
+            sx={{ border: `1px solid ${tokens.border}`, background: tokens.surface, p: 0.25, borderRadius: "8px", gap: 0.25 }}
           >
-            <DownloadOutlined sx={{ mr: "10px" }} />
-            Download Reports
-          </Button>
-        </Box>
-      </FlexBetween>
+            {RANGES.map((r) => (
+              <ToggleButton key={r.key} value={r.key} sx={{ borderRadius: "6px !important" }}>
+                {r.label}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        }
+      />
 
-      <Box
-        mt="20px"
-        display="grid"
-        gridTemplateColumns="repeat(12, 1fr)"
-        gridAutoRows="160px"
-        gap="20px"
-        sx={{
-          "& > div": { gridColumn: isNonMediumScreens ? undefined : "span 12" },
-        }}
-      >
-        {/* ROW 1 */}
-        <StatBox
-          title="Total Customers"
-          value={data && data.totalCustomers}
-          increase="+14%"
-          description="Since last month"
-          icon={
-            <Email
-              sx={{ color: theme.palette.secondary[300], fontSize: "26px" }}
-            />
-          }
-        />
-        <StatBox
-          title="Sales Today"
-          value={data && data.todayStats.totalSales}
-          increase="+21%"
-          description="Since last month"
-          icon={
-            <PointOfSale
-              sx={{ color: theme.palette.secondary[300], fontSize: "26px" }}
-            />
-          }
-        />
-        <Box
-          gridColumn="span 8"
-          gridRow="span 2"
-          backgroundColor={theme.palette.background.alt}
-          p="1rem"
-          borderRadius="0.55rem"
-        >
-          <OverviewChart view="sales" isDashboard={true} />
-        </Box>
-        <StatBox
-          title="Monthly Sales"
-          value={data && data.thisMonthStats.totalSales}
-          increase="+5%"
-          description="Since last month"
-          icon={
-            <PersonAdd
-              sx={{ color: theme.palette.secondary[300], fontSize: "26px" }}
-            />
-          }
-        />
-        <StatBox
-          title="Yearly Sales"
-          value={data && data.yearlySalesTotal}
-          increase="+43%"
-          description="Since last month"
-          icon={
-            <Traffic
-              sx={{ color: theme.palette.secondary[300], fontSize: "26px" }}
-            />
-          }
-        />
+      {isError && <Alert severity="error" sx={{ mb: 2 }}>Couldn't load dashboard data.</Alert>}
 
-        {/* ROW 2 */}
-        <Box
-          gridColumn="span 8"
-          gridRow="span 3"
-          sx={{
-            "& .MuiDataGrid-root": {
-              border: "none",
-              borderRadius: "5rem",
-            },
-            "& .MuiDataGrid-cell": {
-              borderBottom: "none",
-            },
-            "& .MuiDataGrid-columnHeaders": {
-              backgroundColor: theme.palette.background.alt,
-              color: theme.palette.secondary[100],
-              borderBottom: "none",
-            },
-            "& .MuiDataGrid-virtualScroller": {
-              backgroundColor: theme.palette.background.alt,
-            },
-            "& .MuiDataGrid-footerContainer": {
-              backgroundColor: theme.palette.background.alt,
-              color: theme.palette.secondary[100],
-              borderTop: "none",
-            },
-            "& .MuiDataGrid-toolbarContainer .MuiButton-text": {
-              color: `${theme.palette.secondary[200]} !important`,
-            },
-          }}
+      <Box display="grid" gridTemplateColumns={{ xs: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(4, 1fr)" }} gap={2} mb={2}>
+        <StatCard
+          label="Revenue"
+          loading={isLoading}
+          value={data && formatCurrencyWhole(data.kpis.revenue.value)}
+          changePct={data?.kpis.revenue.changePct}
+          compareLabel={compareLabel}
+          note={noPriorNote}
+        />
+        <StatCard
+          label="Units sold"
+          loading={isLoading}
+          value={data && formatNumber(data.kpis.units.value)}
+          changePct={data?.kpis.units.changePct}
+          compareLabel={compareLabel}
+          note={noPriorNote}
+        />
+        <StatCard
+          label="Orders"
+          loading={isLoading}
+          value={data && formatNumber(data.kpis.orders.value)}
+          changePct={data?.kpis.orders.changePct}
+          compareLabel={compareLabel}
+          note={noPriorNote}
+        />
+        <StatCard
+          label="Customers"
+          loading={isLoading}
+          value={data && formatNumber(data.totalCustomers)}
+          note="All-time total"
+        />
+      </Box>
+
+      <Box display="grid" gridTemplateColumns={isWide ? "2fr 1fr" : "1fr"} gap={2} mb={2}>
+        <Panel
+          fill
+          title="Revenue"
+          caption={data ? `${rangeCaption(data.range)}${data.series.previous ? " · dashed line is the previous period" : ""}` : undefined}
         >
-          <DataGrid
-            loading={isLoading || !data}
-            getRowId={(row) => row._id}
-            rows={(data && data.transactions) || []}
-            columns={columns}
-          />
-        </Box>
-        <Box
-          gridColumn="span 4"
-          gridRow="span 3"
-          backgroundColor={theme.palette.background.alt}
-          p="1.5rem"
-          borderRadius="0.55rem"
-        >
-          <Typography variant="h6" sx={{ color: theme.palette.secondary[100] }}>
-            Sales By Category
-          </Typography>
-          <BreakdownChart isDashboard={true} />
-          <Typography
-            p="0 0.6rem"
-            fontSize="0.8rem"
-            sx={{ color: theme.palette.secondary[200] }}
+          {isLoading ? (
+            <Skeleton variant="rounded" height={300} />
+          ) : (
+            <Box sx={{ flex: 1, minHeight: 320, opacity: isFetching ? 0.5 : 1, transition: "opacity 150ms" }}>
+              <RevenueChart current={data.series.current} previous={data.series.previous} height="100%" />
+            </Box>
+          )}
+        </Panel>
+
+        <Box display="grid" gap={2} alignContent="start">
+          <Panel title="Sales by category" caption={data ? `Share of sales · full year ${data.year}` : undefined}>
+            {isLoading ? <Skeleton variant="rounded" height={160} /> : <CategoryBars categories={data.categories} />}
+          </Panel>
+
+          <Panel
+            title="Low stock"
+            caption={data ? `Under ${data.lowStock.threshold} units in stock` : undefined}
+            action={
+              data?.lowStock.count > 0 && (
+                <Link component={RouterLink} to="/products?stock=low" underline="hover" sx={{ fontSize: 12.5, color: tokens.accent }}>
+                  View all {data.lowStock.count}
+                </Link>
+              )
+            }
           >
-            Breakdown of real states and information via category for revenue
-            made for this year and total sales.
-          </Typography>
+            {isLoading ? (
+              <Skeleton variant="rounded" height={120} />
+            ) : data.lowStock.items.length === 0 ? (
+              <Typography variant="body2" sx={{ color: tokens.muted }}>All products are well stocked.</Typography>
+            ) : (
+              <Box display="grid" gap={1.5}>
+                {data.lowStock.items.map((p) => (
+                  <Box key={p._id} display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+                    <Box minWidth={0}>
+                      <Typography noWrap variant="body2">{p.name}</Typography>
+                      <Typography variant="caption" sx={{ color: tokens.muted }}>{capitalize(p.category)}</Typography>
+                    </Box>
+                    <StatusChip status="low" label={`${formatNumber(p.supply)} left`} />
+                  </Box>
+                ))}
+              </Box>
+            )}
+          </Panel>
         </Box>
       </Box>
-    </Box>
+
+      <Panel
+        title="Latest orders"
+        caption="Most recently placed"
+        padded={false}
+        action={
+          <Link component={RouterLink} to="/orders" underline="hover" sx={{ fontSize: 12.5, color: tokens.accent }}>
+            View all
+          </Link>
+        }
+      >
+        {isLoading ? (
+          <Box p={2.5}><Skeleton variant="rounded" height={200} /></Box>
+        ) : data.recentOrders.length === 0 ? (
+          <EmptyState title="No orders yet" />
+        ) : (
+          <Box sx={{ overflowX: "auto" }}>
+            <Table size="small" sx={{ "& td, & th": { borderColor: tokens.border, px: 2.5, py: 1.25 } }}>
+              <TableHead>
+                <TableRow sx={{ "& th": { fontSize: 11.5, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.03em", color: tokens.muted } }}>
+                  <TableCell>Order</TableCell>
+                  <TableCell>Customer</TableCell>
+                  <TableCell>Placed</TableCell>
+                  <TableCell align="right">Items</TableCell>
+                  <TableCell align="right">Amount</TableCell>
+                  <TableCell>Status</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {data.recentOrders.map((o) => (
+                  <TableRow key={o._id} hover sx={{ "&:last-child td": { borderBottom: 0 } }}>
+                    <TableCell sx={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12, color: tokens.muted }}>{shortId(o._id)}</TableCell>
+                    <TableCell sx={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12 }}>{shortId(o.userId)}</TableCell>
+                    <TableCell>{formatDate(o.placedAt)}</TableCell>
+                    <TableCell align="right">{o.products?.length ?? 0}</TableCell>
+                    <TableCell align="right">{formatCurrency(o.cost)}</TableCell>
+                    <TableCell><StatusChip status={o.status} /></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Box>
+        )}
+      </Panel>
+    </>
   );
 };
 

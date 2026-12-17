@@ -67,7 +67,7 @@ export const api = createApi({
       providesTags: ["Performance"],
     }),
     getDashboard: build.query({
-      query: () => "general/dashboard",
+      query: (range = "30d") => ({ url: "general/dashboard", params: { range } }),
       providesTags: ["Dashboard"],
     }),
 

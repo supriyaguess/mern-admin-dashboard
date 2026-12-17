@@ -1,138 +1,137 @@
-// color design tokens export
-export const tokensDark = {
-  grey: {
-    0: "#ffffff", // manually adjusted
-    10: "#f6f6f6", // manually adjusted
-    50: "#f0f0f0", // manually adjusted
-    100: "#e0e0e0",
-    200: "#c2c2c2",
-    300: "#a3a3a3",
-    400: "#858585",
-    500: "#666666",
-    600: "#525252",
-    700: "#3d3d3d",
-    800: "#292929",
-    900: "#141414",
-    1000: "#000000", // manually adjusted
-  },
-  primary: {
-    // blue
-    100: "#d3d4de",
-    200: "#a6a9be",
-    300: "#7a7f9d",
-    400: "#4d547d",
-    500: "#21295c",
-    600: "#191F45", // manually adjusted
-    700: "#141937",
-    800: "#0d1025",
-    900: "#070812",
-  },
-  secondary: {
-    // yellow
-    50: "#f0f0f0", // manually adjusted
-    100: "#fff6e0",
-    200: "#ffedc2",
-    300: "#ffe3a3",
-    400: "#ffda85",
-    500: "#ffd166",
-    600: "#cca752",
-    700: "#997d3d",
-    800: "#665429",
-    900: "#332a14",
-  },
+// Design tokens. One teal accent on neutral surfaces; colour elsewhere is
+// reserved for status (paid / pending / refunded, up / down).
+const light = {
+  bg: "#FAFAF9",
+  surface: "#FFFFFF",
+  sidebar: "#F5F5F4",
+  border: "#E7E5E4",
+  text: "#1C1917",
+  muted: "#78716C",
+  accent: "#0F766E",
+  accentSoft: "#D9F5EF",
+  onAccent: "#FFFFFF",
+  hover: "#F5F5F4",
+  success: "#15803D",
+  successBg: "#DCFCE7",
+  warning: "#B45309",
+  warningBg: "#FEF3C7",
+  danger: "#B91C1C",
+  dangerBg: "#FEE2E2",
 };
 
-// function that reverses the color palette
-function reverseTokens(tokensDark) {
-  const reversedTokens = {};
-  Object.entries(tokensDark).forEach(([key, val]) => {
-    const keys = Object.keys(val);
-    const values = Object.values(val);
-    const length = keys.length;
-    const reversedObj = {};
-    for (let i = 0; i < length; i++) {
-      reversedObj[keys[i]] = values[length - i - 1];
-    }
-    reversedTokens[key] = reversedObj;
-  });
-  return reversedTokens;
-}
-export const tokensLight = reverseTokens(tokensDark);
+const dark = {
+  bg: "#0E0F11",
+  surface: "#17181B",
+  sidebar: "#121316",
+  border: "#26282C",
+  text: "#ECECEC",
+  muted: "#8B8E94",
+  accent: "#2DD4BF",
+  accentSoft: "#10302D",
+  onAccent: "#0E0F11",
+  hover: "#1E2024",
+  success: "#4ADE80",
+  successBg: "#14281B",
+  warning: "#FBBF24",
+  warningBg: "#2A2110",
+  danger: "#F87171",
+  dangerBg: "#2D1616",
+};
 
-// mui theme settings
+export const getTokens = (mode) => (mode === "dark" ? dark : light);
+
+const FONT = ["Inter", "-apple-system", "sans-serif"].join(",");
+
 export const themeSettings = (mode) => {
+  const t = getTokens(mode);
+
   return {
+    // custom tokens, available as theme.tokens in components
+    tokens: t,
     palette: {
-      mode: mode,
-      ...(mode === "dark"
-        ? {
-            // palette values for dark mode
-            primary: {
-               ...tokensDark.primary,
-              main: tokensDark.primary[400],
-              light: tokensDark.primary[400],
-            },
-            secondary: {
-              ...tokensDark.secondary,
-              main: tokensDark.secondary[300],
-            },
-            neutral: {
-              ...tokensDark.grey,
-              main: tokensDark.grey[500],
-            },
-            background: {
-              default: tokensDark.primary[600],
-              alt: tokensDark.primary[500],
-            },
-          }
-        : {
-            // palette values for light mode
-            primary: {
-              ...tokensLight.primary,
-              main: tokensDark.grey[50],
-              light: tokensDark.grey[100],
-            },
-            secondary: {
-              ...tokensLight.secondary,
-              main: tokensDark.secondary[600],
-              light: tokensDark.secondary[700],
-            },
-            neutral: {
-              ...tokensLight.grey,
-              main: tokensDark.grey[500],
-            },
-            background: {
-              default: tokensDark.grey[0],
-              alt: tokensDark.grey[50],
-            },
-          }),
+      mode,
+      primary: { main: t.accent, contrastText: t.onAccent },
+      secondary: { main: t.muted },
+      success: { main: t.success },
+      warning: { main: t.warning },
+      error: { main: t.danger },
+      background: { default: t.bg, paper: t.surface },
+      text: { primary: t.text, secondary: t.muted },
+      divider: t.border,
     },
+    shape: { borderRadius: 8 },
     typography: {
-      fontFamily: ["Inter", "sans-serif"].join(","),
-      fontSize: 12,
-      h1: {
-        fontFamily: ["Inter", "sans-serif"].join(","),
-        fontSize: 40,
+      fontFamily: FONT,
+      fontSize: 14,
+      h1: { fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em" },
+      h2: { fontSize: 22, fontWeight: 600, letterSpacing: "-0.01em" },
+      h3: { fontSize: 20, fontWeight: 600, letterSpacing: "-0.01em" },
+      h4: { fontSize: 16, fontWeight: 600 },
+      h5: { fontSize: 14, fontWeight: 600 },
+      h6: { fontSize: 13, fontWeight: 500 },
+      body1: { fontSize: 14 },
+      body2: { fontSize: 13 },
+      caption: { fontSize: 12 },
+      button: { textTransform: "none", fontWeight: 500, fontSize: 13 },
+    },
+    components: {
+      MuiCssBaseline: {
+        styleOverrides: {
+          body: { fontVariantNumeric: "tabular-nums" },
+          "*:focus-visible": { outline: `2px solid ${t.accent}`, outlineOffset: 2 },
+          "*::-webkit-scrollbar": { width: 8, height: 8 },
+          "*::-webkit-scrollbar-thumb": { background: t.border, borderRadius: 8 },
+        },
       },
-      h2: {
-        fontFamily: ["Inter", "sans-serif"].join(","),
-        fontSize: 32,
+      MuiPaper: {
+        defaultProps: { elevation: 0 },
+        styleOverrides: { root: { backgroundImage: "none" } },
       },
-      h3: {
-        fontFamily: ["Inter", "sans-serif"].join(","),
-        fontSize: 24,
+      MuiButton: {
+        defaultProps: { disableElevation: true },
+        styleOverrides: {
+          root: { borderRadius: 8, padding: "6px 14px" },
+          outlined: { borderColor: t.border, color: t.text, "&:hover": { borderColor: t.muted, background: t.hover } },
+          text: { color: t.text, "&:hover": { background: t.hover } },
+        },
       },
-      h4: {
-        fontFamily: ["Inter", "sans-serif"].join(","),
-        fontSize: 20,
+      MuiIconButton: { styleOverrides: { root: { color: t.muted, "&:hover": { background: t.hover } } } },
+      MuiTextField: { defaultProps: { size: "small" } },
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            borderRadius: 8,
+            background: t.surface,
+            "& fieldset": { borderColor: t.border },
+            "&:hover fieldset": { borderColor: t.muted },
+          },
+        },
       },
-      h5: {
-        fontFamily: ["Inter", "sans-serif"].join(","),
-        fontSize: 16,
+      MuiChip: { styleOverrides: { root: { borderRadius: 999, fontWeight: 500, fontSize: 12 } } },
+      MuiDialog: {
+        styleOverrides: { paper: { border: `1px solid ${t.border}`, borderRadius: 12 } },
       },
-      h6: {
-        fontFamily: ["Inter", "sans-serif"].join(","),
-        fontSize: 14,
+      MuiDrawer: { styleOverrides: { paper: { backgroundImage: "none" } } },
+      MuiMenu: { styleOverrides: { paper: { border: `1px solid ${t.border}`, boxShadow: "0 8px 24px rgba(0,0,0,0.12)" } } },
+      MuiTooltip: {
+        styleOverrides: {
+          tooltip: { background: t.text, color: t.bg, fontSize: 12, borderRadius: 6 },
+        },
+      },
+      MuiTabs: { styleOverrides: { indicator: { height: 2 } } },
+      MuiTab: { styleOverrides: { root: { textTransform: "none", fontWeight: 500, minHeight: 40 } } },
+      MuiToggleButton: {
+        styleOverrides: {
+          root: {
+            textTransform: "none",
+            border: 0,
+            color: t.muted,
+            padding: "4px 12px",
+            fontSize: 12.5,
+            "&.Mui-selected": { background: t.accent, color: t.onAccent, fontWeight: 500 },
+            "&.Mui-selected:hover": { background: t.accent },
+          },
+        },
       },
     },
   };

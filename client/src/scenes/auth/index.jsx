@@ -6,9 +6,11 @@ import { useLoginMutation, useRegisterMutation } from "state/api";
 import { setCredentials } from "state/authSlice";
 import { getErrorMessage } from "components/FormDialog";
 
+const HIGHLIGHTS = ["Revenue, units and orders for any period", "Low-stock alerts on your catalog", "Role-based access for your team"];
+
 // handles both the login and register screens, based on the `mode` prop
 const Auth = ({ mode = "login" }) => {
-  const theme = useTheme();
+  const { tokens } = useTheme();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -37,48 +39,62 @@ const Auth = ({ mode = "login" }) => {
     }
   };
 
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
   return (
-    <Box minHeight="100vh" display="flex" alignItems="center" justifyContent="center">
+    <Box display="grid" gridTemplateColumns={{ xs: "1fr", md: "1fr 1fr" }} minHeight="100vh">
       <Box
-        component="form"
-        onSubmit={handleSubmit}
-        display="grid"
-        gap="1rem"
-        width="min(400px, 90vw)"
-        p="2rem"
-        borderRadius="0.55rem"
-        backgroundColor={theme.palette.background.alt}
+        sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column", justifyContent: "space-between", p: 6, background: tokens.sidebar, borderRight: `1px solid ${tokens.border}` }}
       >
-        <Typography variant="h3" fontWeight="bold">ECOMVISION</Typography>
-        <Typography color={theme.palette.secondary[300]}>
-          {isLogin ? "Sign in to your dashboard" : "Create your account"}
-        </Typography>
+        <Box display="flex" alignItems="center" gap={1.25}>
+          <Box sx={{ width: 22, height: 22, borderRadius: "6px", background: tokens.accent }} />
+          <Typography sx={{ fontWeight: 600, fontSize: 15 }}>Ecomvision</Typography>
+        </Box>
+        <Box>
+          <Typography variant="h1" sx={{ maxWidth: 420, mb: 3 }}>Know how your store is doing, at a glance.</Typography>
+          <Box display="grid" gap={1.25}>
+            {HIGHLIGHTS.map((text) => (
+              <Typography key={text} sx={{ color: tokens.muted }}>– {text}</Typography>
+            ))}
+          </Box>
+        </Box>
+        <Typography variant="caption" sx={{ color: tokens.muted }}>Admin dashboard</Typography>
+      </Box>
 
-        {error && <Alert severity="error">{error}</Alert>}
+      <Box display="flex" alignItems="center" justifyContent="center" p={3}>
+        <Box component="form" onSubmit={handleSubmit} display="grid" gap={2} width="min(380px, 100%)">
+          <Box>
+            <Typography variant="h2">{isLogin ? "Sign in" : "Create your account"}</Typography>
+            <Typography variant="body2" sx={{ color: tokens.muted, mt: 0.5 }}>
+              {isLogin ? "Welcome back. Enter your details to continue." : "It takes less than a minute."}
+            </Typography>
+          </Box>
 
-        {!isLogin && <TextField label="Name" required value={form.name} onChange={set("name")} />}
-        <TextField label="Email" type="email" required value={form.email} onChange={set("email")} />
-        <TextField
-          label="Password"
-          type="password"
-          required
-          value={form.password}
-          onChange={set("password")}
-          helperText={isLogin ? "" : "Minimum 8 characters"}
-        />
+          {error && <Alert severity="error">{error}</Alert>}
 
-        <Button type="submit" variant="contained" disabled={loggingIn || registering}>
-          {isLogin ? "Login" : "Register"}
-        </Button>
+          {!isLogin && <TextField label="Name" required value={form.name} onChange={set("name")} />}
+          <TextField label="Email" type="email" required autoComplete="email" value={form.email} onChange={set("email")} />
+          <TextField
+            label="Password"
+            type="password"
+            required
+            autoComplete={isLogin ? "current-password" : "new-password"}
+            value={form.password}
+            onChange={set("password")}
+            helperText={isLogin ? "" : "At least 8 characters"}
+          />
 
-        <Typography variant="body2">
-          {isLogin ? "No account? " : "Already registered? "}
-          <Link component="button" type="button" onClick={() => navigate(isLogin ? "/register" : "/login")}>
-            {isLogin ? "Register" : "Login"}
-          </Link>
-        </Typography>
+          <Button type="submit" variant="contained" size="large" disabled={loggingIn || registering}>
+            {isLogin ? "Sign in" : "Create account"}
+          </Button>
+
+          <Typography variant="body2" sx={{ color: tokens.muted }}>
+            {isLogin ? "New here? " : "Already have an account? "}
+            <Link component="button" type="button" onClick={() => navigate(isLogin ? "/register" : "/login")} sx={{ color: tokens.accent, verticalAlign: "baseline" }}>
+              {isLogin ? "Create an account" : "Sign in"}
+            </Link>
+          </Typography>
+        </Box>
       </Box>
     </Box>
   );

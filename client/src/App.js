@@ -4,20 +4,19 @@ import { useMemo } from "react";
 import { useSelector } from "react-redux";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { themeSettings } from "theme";
-import Layout from "./scenes/layout";
-import Dashboard from "./scenes/dashboard";
+import Layout from "scenes/layout";
+import Dashboard from "scenes/dashboard";
 import Products from "scenes/products";
 import Customers from "scenes/customers";
-import Transactions from "scenes/transactions";
+import Orders from "scenes/orders";
+import Sales from "scenes/sales";
 import Geography from "scenes/geography";
-import Overview from "scenes/overview";
-import Daily from "scenes/daily";
-import Monthly from "scenes/monthly";
-import Breakdown from "scenes/breakdown";
-import Admin from "scenes/admin";
 import Performance from "scenes/performance";
+import Team from "scenes/team";
 import Auth from "scenes/auth";
+import NotFound from "scenes/notfound";
 import ProtectedRoute from "components/ProtectedRoute";
+import { ToastProvider } from "components/ToastProvider";
 
 const ADMIN_ROLES = ["admin", "superadmin"];
 
@@ -30,35 +29,38 @@ function App() {
       <BrowserRouter>
         <ThemeProvider theme={theme}>
           <CssBaseline />
-          <Routes>
-            {/* Public */}
-            <Route path="/login" element={<Auth mode="login" />} />
-            <Route path="/register" element={<Auth mode="register" />} />
+          <ToastProvider>
+            <Routes>
+              <Route path="/login" element={<Auth mode="login" />} />
+              <Route path="/register" element={<Auth mode="register" />} />
 
-            {/* Logged-in users */}
-            <Route element={<ProtectedRoute />}>
-              <Route element={<Layout />}>
-                <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/products" element={<Products />} />
-                <Route path="/transactions" element={<Transactions />} />
-                <Route path="/geography" element={<Geography />} />
-                <Route path="/overview" element={<Overview />} />
-                <Route path="/daily" element={<Daily />} />
-                <Route path="/monthly" element={<Monthly />} />
-                <Route path="/breakdown" element={<Breakdown />} />
+              <Route element={<ProtectedRoute />}>
+                <Route element={<Layout />}>
+                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/products" element={<Products />} />
+                  <Route path="/orders" element={<Orders />} />
+                  <Route path="/sales" element={<Sales />} />
+                  <Route path="/geography" element={<Geography />} />
 
-                {/* Admin and superadmin only */}
-                <Route element={<ProtectedRoute roles={ADMIN_ROLES} />}>
-                  <Route path="/customers" element={<Customers />} />
-                  <Route path="/admin" element={<Admin />} />
-                  <Route path="/performance" element={<Performance />} />
+                  <Route element={<ProtectedRoute roles={ADMIN_ROLES} />}>
+                    <Route path="/customers" element={<Customers />} />
+                    <Route path="/performance" element={<Performance />} />
+                    <Route path="/team" element={<Team />} />
+                  </Route>
+
+                  {/* old URLs */}
+                  <Route path="/transactions" element={<Navigate to="/orders" replace />} />
+                  {["overview", "daily", "monthly", "breakdown"].map((p) => (
+                    <Route key={p} path={`/${p}`} element={<Navigate to="/sales" replace />} />
+                  ))}
+                  <Route path="/admin" element={<Navigate to="/team" replace />} />
+
+                  <Route path="*" element={<NotFound />} />
                 </Route>
               </Route>
-            </Route>
-
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
-          </Routes>
+            </Routes>
+          </ToastProvider>
         </ThemeProvider>
       </BrowserRouter>
     </div>
